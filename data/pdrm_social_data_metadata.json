@@ -1,0 +1,84 @@
+{
+  "generated_at": "2025-08-16T15:53:52.652412",
+  "total_posts": 10000,
+  "date_range": {
+    "start": "2025-06-17T16:07:44.890811",
+    "end": "2025-08-16T15:51:29.890811"
+  },
+  "platforms": [
+    "Instagram",
+    "TikTok",
+    "Facebook",
+    "X"
+  ],
+  "platform_distribution": {
+    "Instagram": 2581,
+    "TikTok": 2550,
+    "Facebook": 2466,
+    "X": 2403
+  },
+  "states_covered": [
+    "Kedah",
+    "Penang",
+    "Negeri Sembilan",
+    "Perak",
+    "Sarawak",
+    "Pahang",
+    "Putrajaya",
+    "Kuala Lumpur",
+    "Perlis",
+    "Melaka",
+    "Labuan",
+    "Terengganu",
+    "Selangor",
+    "Johor",
+    "Kelantan",
+    "Sabah"
+  ],
+  "total_states": 16,
+  "sentiment_distribution": {
+    "negative": 4579,
+    "positive": 2992,
+    "neutral": 2429
+  },
+  "category_distribution": {
+    "traffic_related": 3503,
+    "complaint": 2517,
+    "compliment": 1976,
+    "service_request": 1492,
+    "general_observation": 512
+  },
+  "user_type_distribution": {
+    "concerned_citizen": 4524,
+    "local_resident": 2960,
+    "activist": 1498,
+    "supportive_community": 1018
+  },
+  "engagement_stats": {
+    "avg_likes": 781.2259,
+    "avg_shares": 145.1921,
+    "avg_comments": 128.013,
+    "total_engagement": 10557855
+  },
+  "data_quality": {
+    "completeness": 100.0,
+    "unique_users": 9618,
+    "avg_post_length": 71.075
+  },
+  "generation_config": {
+    "total_malaysian_states": 16,
+    "content_categories": [
+      "compliment",
+      "complaint",
+      "traffic_related",
+      "service_request",
+      "general_observation"
+    ],
+    "user_profile_types": [
+      "concerned_citizen",
+      "local_resident",
+      "activist",
+      "supportive_community"
+    ]
+  }
+}

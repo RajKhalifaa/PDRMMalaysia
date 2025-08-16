@@ -37,55 +37,77 @@ class ComprehensivePDRMDataGenerator:
             'Labuan': ['Victoria', 'Rancha-Rancha', 'Pohon Batu']
         }
         
-        # PDRM-focused content templates
+        # PDRM-focused content templates (realistic Malaysian social media posts)
         self.pdrm_content_templates = {
             'compliment': [
                 "Terima kasih PDRM atas kerja keras melindungi rakyat Malaysia 🇲🇾👮‍♂️",
                 "Good job PDRM! Quick response to emergency call in {location}",
                 "PDRM patrol very professional today at {location}. Keep up the good work!",
                 "Appreciate PDRM traffic police helping with jam at {location}",
-                "Thank you PDRM for successful crime prevention operation in {location}",
-                "PDRM officers very helpful during accident at {location}",
+                "Thank you PDRM officers for being helpful during accident at {location}",
                 "Salute to PDRM for maintaining peace and order in {location}",
-                "Great work PDRM! Crime rate decreasing in {location} thanks to your efforts",
                 "PDRM community policing program in {location} very effective",
-                "Proud of our PDRM officers serving with dedication in {location}"
+                "Proud of our PDRM officers serving with dedication in {location}",
+                "PDRM officer helped me with directions at {location}. Very friendly!",
+                "Saw PDRM helping elderly cross road at {location}. Respect! 🙏",
+                "PDRM doing good work keeping {location} safe for families",
+                "Thank you PDRM for escorting ambulance through traffic at {location}"
             ],
             'complaint': [
                 "PDRM response time very slow in {location}. Please improve!",
                 "Traffic police at {location} not managing congestion properly",
-                "Reported crime in {location} but PDRM still no action taken",
+                "Reported snatch theft in {location} but PDRM still no action taken",
                 "Why PDRM roadblock causing massive jam in {location}?",
-                "PDRM patrol car always not around when needed in {location}",
+                "PDRM patrol car never around when needed in {location}",
                 "Waiting 2 hours for PDRM to respond to accident in {location}",
-                "PDRM should increase patrols in {location}, crime getting worse",
+                "PDRM should increase patrols in {location}, not safe anymore",
                 "Traffic summons system in {location} not fair, PDRM please explain",
                 "PDRM station in {location} always crowded, need more staff",
-                "Why PDRM officers at {location} attitude kurang baik?"
+                "Why PDRM officers at {location} attitude kurang mesra?",
+                "Called PDRM hotline for {location} but no response until now",
+                "PDRM counter at {location} always tutup during lunch. Very inconvenient!"
             ],
-            'incident': [
-                "BREAKING: PDRM conducting major operation in {location} right now",
-                "PDRM arrests suspected drug dealers in {location} this morning",
-                "Multiple PDRM units responding to incident at {location}",
-                "PDRM roadblock at {location} checking for illegal items",
-                "Emergency: PDRM and bomba rushing to {location}",
-                "PDRM crime scene investigation ongoing at {location}",
-                "High-speed chase: PDRM pursuing suspects through {location}",
-                "PDRM special forces deployed for security operation in {location}",
-                "Bank robbery suspect arrested by PDRM in {location}",
-                "PDRM investigating hit-and-run case in {location}"
+            'traffic_related': [
+                "PDRM roadblock at {location} causing 30min delay this morning",
+                "Traffic police at {location} junction doing good job managing flow",
+                "Why no PDRM directing traffic at {location}? Always jam here!",
+                "PDRM traffic summons at {location} today. Drive carefully everyone!",
+                "Accident at {location} - PDRM and bomba on scene",
+                "PDRM mobile speed trap active at {location}. Slow down!",
+                "Traffic light broken at {location}, need PDRM to direct traffic",
+                "PDRM clearing broken down car at {location}. Thanks officers!",
+                "Double parking problem at {location}. Where is PDRM enforcement?",
+                "PDRM motorcycle escort helping VIP convoy through {location}",
+                "Heavy traffic at {location} but no PDRM managing. Why?",
+                "PDRM patrolling school zone at {location} during pickup time. Good!"
             ],
-            'general': [
-                "PDRM patrol car spotted in {location} area",
+            'service_request': [
+                "Can PDRM help with noise complaint in {location}? Neighbour too loud!",
+                "Need PDRM presence at {location} night market. Pickpockets active!",
+                "Anyone know PDRM hotline for {location} area? Need report missing person",
+                "Request PDRM patrol {location} housing area more often please",
+                "Can PDRM set up more roadblocks in {location}? Too many Mat Rempit",
+                "PDRM please check illegal parking at {location}. Blocking traffic daily",
+                "Need PDRM help - lost wallet at {location}. How to make report?",
+                "Can PDRM do operation at {location}? Suspected drug activity",
+                "Request PDRM check on suspicious person loitering at {location}",
+                "PDRM please monitor {location} bus stop. Not safe for women at night",
+                "Can PDRM increase patrol at {location} school? Stranger danger reported",
+                "Need PDRM traffic enforcement at {location}. Red light runners everywhere!"
+            ],
+            'general_observation': [
+                "PDRM patrol car spotted at {location} this morning",
                 "Saw PDRM officers doing community engagement at {location}",
-                "PDRM traffic police managing flow at {location}",
-                "Regular PDRM presence at {location} market area",
-                "PDRM mobile police station setting up at {location}",
-                "PDRM crime prevention talk happening at {location}",
-                "School visit by PDRM officers in {location} today",
-                "PDRM recruitment drive ongoing at {location}",
-                "PDRM community policing meeting scheduled for {location}",
-                "PDRM safety awareness campaign launch at {location}"
+                "PDRM mobile police station setup at {location} today",
+                "Regular PDRM presence at {location} market area. Feel safer",
+                "PDRM motorcycle patrol riding through {location} just now",
+                "Noticed more PDRM patrols in {location} lately. Good to see",
+                "PDRM community policing booth open at {location} shopping mall",
+                "School visit by PDRM officers in {location} today for safety talk",
+                "PDRM recruitment drive happening at {location} this weekend",
+                "Saw PDRM helping tourist with directions at {location}",
+                "PDRM crime prevention campaign at {location} community center",
+                "Police station at {location} renovated. Looks much better now!"
             ]
         }
         
@@ -161,12 +183,13 @@ class ComprehensivePDRMDataGenerator:
         }
         engagement = int(engagement * sentiment_multiplier[sentiment])
         
-        # Adjust for category (incidents get highest engagement)
+        # Adjust for category (complaints and service requests get higher engagement)
         category_multiplier = {
-            'incident': 1.5,
-            'complaint': 1.3,
-            'compliment': 1.1,
-            'general': 1.0
+            'complaint': 1.4,              # High engagement due to frustration
+            'service_request': 1.3,        # People respond to help requests
+            'traffic_related': 1.2,        # Traffic posts are relatable
+            'compliment': 1.1,             # Positive engagement
+            'general_observation': 0.8     # Lower engagement for casual observations
         }
         engagement = int(engagement * category_multiplier[category])
         
@@ -207,8 +230,12 @@ class ComprehensivePDRMDataGenerator:
             weights = {'positive': 0.05, 'negative': 0.85, 'neutral': 0.10}
         elif category == 'compliment':
             weights = {'positive': 0.90, 'negative': 0.05, 'neutral': 0.05}
-        elif category == 'incident':
-            weights = {'positive': 0.15, 'negative': 0.60, 'neutral': 0.25}
+        elif category == 'traffic_related':
+            weights = {'positive': 0.20, 'negative': 0.45, 'neutral': 0.35}
+        elif category == 'service_request':
+            weights = {'positive': 0.10, 'negative': 0.50, 'neutral': 0.40}
+        elif category == 'general_observation':
+            weights = {'positive': 0.35, 'negative': 0.15, 'neutral': 0.50}
         
         return random.choices(
             list(weights.keys()),
@@ -216,15 +243,15 @@ class ComprehensivePDRMDataGenerator:
             k=1
         )[0]
     
-    def generate_comprehensive_dataset(self, num_posts: int = 2500) -> pd.DataFrame:
+    def generate_comprehensive_dataset(self, num_posts: int = 2500, days_back: int = 30) -> pd.DataFrame:
         """Generate comprehensive PDRM social media dataset"""
-        print(f"🔄 Generating comprehensive PDRM social media dataset ({num_posts:,} posts)...")
+        print(f"🔄 Generating comprehensive PDRM social media dataset ({num_posts:,} posts over {days_back} days)...")
         
         social_posts = []
         
-        # Generate posts over the last 30 days
+        # Generate posts over specified time period
         end_date = datetime.now()
-        start_date = end_date - timedelta(days=30)
+        start_date = end_date - timedelta(days=days_back)
         
         for i in range(num_posts):
             # Select user profile type
@@ -237,8 +264,13 @@ class ComprehensivePDRMDataGenerator:
             # Select location
             location = self.get_random_location()
             
-            # Select category and platform
-            category = random.choice(['compliment', 'complaint', 'incident', 'general'])
+            # Select category and platform with realistic weights
+            category_weights = [0.25, 0.20, 0.35, 0.15, 0.05]  # complaint, compliment, traffic_related, service_request, general_observation
+            category = random.choices(
+                ['complaint', 'compliment', 'traffic_related', 'service_request', 'general_observation'],
+                weights=category_weights,
+                k=1
+            )[0]
             platform = random.choice(self.platforms)
             
             # Determine sentiment
@@ -256,9 +288,10 @@ class ComprehensivePDRMDataGenerator:
             if random.random() < 0.15:  # 15% chance for emoji
                 emoji_map = {
                     'compliment': ['👍', '🙏', '💪', '🇲🇾', '👮‍♂️'],
-                    'complaint': ['😤', '😠', '🤔', '😑'],
-                    'incident': ['🚨', '⚠️', '🚔'],
-                    'general': ['👀', '📍', '🚗']
+                    'complaint': ['😤', '😠', '🤔', '😑', '🙄'],
+                    'traffic_related': ['�', '🚦', '⚠️', '🚔', '🛣️'],
+                    'service_request': ['🆘', '❓', '🤝', '📞', '⚡'],
+                    'general_observation': ['👀', '📍', '🚗', '👮‍♂️', '🏢']
                 }
                 content += " " + random.choice(emoji_map[category])
             
@@ -376,5 +409,23 @@ def generate_comprehensive_pdrm_dataset():
     
     return df
 
+def generate_large_realistic_pdrm_dataset():
+    """Generate large realistic PDRM dataset (10,000 posts over 2 months)"""
+    generator = ComprehensivePDRMDataGenerator()
+    
+    # Generate large dataset over 2 months
+    df = generator.generate_comprehensive_dataset(num_posts=10000, days_back=60)
+    
+    # Save with metadata
+    data_file, metadata_file = generator.save_dataset_with_metadata(df)
+    
+    print(f"\n🎉 Large realistic PDRM social media dataset generation completed!")
+    print(f"   📊 {len(df):,} posts over 60 days with realistic categories")
+    print(f"   🏷️ Categories: Complaints, Compliments, Traffic, Service Requests, General Observations")
+    print(f"   Ready for advanced ML training and analytics dashboard")
+    
+    return df
+
 if __name__ == "__main__":
-    generate_comprehensive_pdrm_dataset()
+    # Generate large realistic dataset
+    generate_large_realistic_pdrm_dataset()
