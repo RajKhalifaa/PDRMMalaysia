@@ -11,6 +11,7 @@ from ml_performance_dashboard import render_ml_performance_dashboard
 from comprehensive_pdrm_data_generator import ComprehensivePDRMDataGenerator
 from malaysia_news_scraper import MalaysiaNewsScrapser
 from realistic_social_media_generator import RealisticSocialMediaGenerator
+from pretrained_ml_models import get_pretrained_models
 import os
 import json
 import traceback
@@ -106,10 +107,22 @@ if 'social_data' not in st.session_state:
     st.session_state.data_metadata = metadata
     st.session_state.data_loaded = data is not None
 
-if 'ml_manager' not in st.session_state:
-    st.session_state.ml_manager = ComprehensiveMLManager()
-    st.session_state.models_trained = False
-    st.session_state.ml_performance_data = None
+# Initialize pre-trained ML models
+if 'pretrained_ml' not in st.session_state:
+    st.session_state.pretrained_ml = get_pretrained_models()
+    st.session_state.models_ready = False
+    st.session_state.ml_performance_data = st.session_state.pretrained_ml.get_performance_data()
+
+# Load or train models
+if st.session_state.data_loaded and not st.session_state.models_ready:
+    if st.session_state.pretrained_ml.load_pretrained_models():
+        st.session_state.models_ready = True
+        # Apply predictions to existing data if models are loaded
+        if 'sentiment' not in st.session_state.social_data.columns:
+            texts = st.session_state.social_data['content'].tolist()
+            sentiments, categories = st.session_state.pretrained_ml.predict_sentiment_and_content(texts)
+            st.session_state.social_data['sentiment'] = sentiments
+            st.session_state.social_data['category'] = categories
 
 if 'news_data' not in st.session_state:
     st.session_state.news_data = None
@@ -170,32 +183,31 @@ def render_social_media_dashboard():
             - **Avg Post Length:** {quality['avg_post_length']:.0f} chars
             """)
     
-    # ML Training Section
-    st.sidebar.header("🤖 ML Model Training")
+    # ML Models Status Section
+    st.sidebar.header("🤖 ML Models Status")
     
-    if st.session_state.data_loaded and not st.session_state.models_trained:
-        if st.sidebar.button("🚀 Train Comprehensive ML Models", type="primary"):
-            train_comprehensive_ml_models()
-    
-    elif st.session_state.models_trained:
-        st.sidebar.success("✅ ML Models Trained Successfully!")
-        
-        if st.sidebar.button("🔄 Retrain Models", type="secondary"):
-            train_comprehensive_ml_models()
-        
-        # Show performance summary if available
-        if st.session_state.ml_performance_data:
-            perf_data = st.session_state.ml_performance_data
-            training_summary = perf_data.get('training_summary', {})
+    if st.session_state.data_loaded:
+        if not st.session_state.models_ready:
+            if st.sidebar.button("🚀 Train ML Models (First Time)", type="primary"):
+                train_pretrained_models()
+        else:
+            st.sidebar.success("✅ ML Models Ready!")
             
-            sentiment_f1 = training_summary.get('sentiment_analysis', {}).get('best_f1', 0)
-            content_f1 = training_summary.get('content_classification', {}).get('best_f1', 0)
+            if st.sidebar.button("🔄 Retrain Models", type="secondary"):
+                train_pretrained_models()
             
-            st.sidebar.info(f"""
-            **Model Performance:**
-            - **Sentiment F1:** {sentiment_f1:.3f}
-            - **Content F1:** {content_f1:.3f}
-            """)
+            # Show performance summary
+            if st.session_state.ml_performance_data:
+                training_summary = st.session_state.ml_performance_data.get('training_summary', {})
+                
+                sentiment_f1 = training_summary.get('sentiment_analysis', {}).get('best_f1', 0)
+                content_f1 = training_summary.get('content_classification', {}).get('best_f1', 0)
+                
+                st.sidebar.info(f"""
+                **Model Performance:**
+                - **Sentiment F1:** {sentiment_f1:.3f}
+                - **Content F1:** {content_f1:.3f}
+                """)
     
     # Dataset regeneration option
     if st.sidebar.button("🔄 Generate New Dataset", type="secondary"):
@@ -210,8 +222,7 @@ def render_social_media_dashboard():
                     
                     st.session_state.social_data = data
                     st.session_state.data_metadata = metadata
-                    st.session_state.models_trained = False
-                    st.session_state.ml_performance_data = None
+                    st.session_state.models_ready = False
                     st.success("✅ New dataset generated successfully!")
                     st.rerun()
             except Exception as e:
@@ -251,8 +262,8 @@ def render_social_media_dashboard():
         else:
             selected_states = []
         
-        # Sentiment filter (if models are trained)
-        if st.session_state.models_trained and 'sentiment' in st.session_state.social_data.columns:
+        # Sentiment filter (if models are ready)
+        if st.session_state.models_ready and 'sentiment' in st.session_state.social_data.columns:
             sentiments = st.session_state.social_data['sentiment'].unique()
             selected_sentiments = st.sidebar.multiselect(
                 "💭 Sentiment",
@@ -320,13 +331,13 @@ def render_social_media_dashboard():
         if 'user_type' in st.session_state.social_data.columns:
             st.metric("User Types", len(st.session_state.social_data['user_type'].unique()))
     
-    # ML Training Status
-    if not st.session_state.models_trained:
+    # ML Models Status
+    if not st.session_state.models_ready:
         st.warning("""
-        🤖 **ML Models Not Trained Yet**
+        🤖 **ML Models Not Ready Yet**
         
-        Train comprehensive ML models to enable sentiment analysis and content classification.
-        Use the sidebar to start training with 3 different algorithms for each task.
+        Click "Train ML Models (First Time)" in the sidebar to set up sentiment analysis and content classification.
+        This only needs to be done once - the models will be saved for future use.
         """)
         
         # Show basic dashboard without ML predictions
@@ -349,41 +360,40 @@ def render_social_media_dashboard():
             mime="text/csv"
         )
 
-def train_comprehensive_ml_models():
-    """Train comprehensive ML models with enhanced evaluation"""
+def train_pretrained_models():
+    """Train and save ML models for future use"""
     if not st.session_state.data_loaded:
         st.error("No data available for training")
         return
     
-    with st.spinner("🚀 Training comprehensive ML models (3 models each for sentiment & content)..."):
-        try:
-            # Prepare training data
-            texts = st.session_state.social_data['content'].tolist()
-            
-            # Train comprehensive models
-            training_summary = st.session_state.ml_manager.train_all_models_comprehensive(texts)
-            
+    try:
+        # Prepare training data
+        texts = st.session_state.social_data['content'].tolist()
+        
+        # Train and save models
+        success = st.session_state.pretrained_ml.train_and_save_models(texts)
+        
+        if success:
             # Apply predictions to dataset
-            sentiments, categories = st.session_state.ml_manager.predict_all(texts)
+            sentiments, categories = st.session_state.pretrained_ml.predict_sentiment_and_content(texts)
             
             # Update dataset with predictions
             st.session_state.social_data['sentiment'] = sentiments
             st.session_state.social_data['category'] = categories
             
-            # Store performance data for ML dashboard
-            st.session_state.ml_performance_data = st.session_state.ml_manager.get_comprehensive_performance_data()
-            st.session_state.models_trained = True
+            # Update status
+            st.session_state.models_ready = True
             
             # Save updated dataset
             st.session_state.social_data.to_csv('pdrm_social_data.csv', index=False)
             
-            st.success("✅ Comprehensive ML training completed successfully!")
+            st.success("✅ ML models trained and saved successfully!")
             st.rerun()
-            
-        except Exception as e:
-            st.error(f"Error during ML training: {str(e)}")
-            st.error("Full error details:")
-            st.code(traceback.format_exc())
+        
+    except Exception as e:
+        st.error(f"Error during ML training: {str(e)}")
+        st.error("Full error details:")
+        st.code(traceback.format_exc())
 
 def render_news_analytics_dashboard():
     """Render news analytics dashboard with real web scraping"""

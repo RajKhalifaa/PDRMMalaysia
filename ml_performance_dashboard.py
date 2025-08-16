@@ -177,16 +177,22 @@ class MLPerformanceDashboard:
         
         # Highlight best model
         def highlight_best(row):
-            if row['Best Model']:
+            if 'Best Model' in row and row['Best Model']:
                 return ['background-color: #d4edda; font-weight: bold'] * len(row)
             else:
                 return [''] * len(row)
         
         # Display comparison table
-        st.dataframe(
-            display_df.drop('Best Model', axis=1).style.apply(highlight_best, axis=1),
-            use_container_width=True
-        )
+        columns_to_show = [col for col in display_df.columns if col != 'Best Model']
+        display_df_show = display_df[columns_to_show] if len(columns_to_show) > 0 else display_df
+        
+        if 'Best Model' in display_df.columns:
+            st.dataframe(
+                display_df_show.style.apply(highlight_best, axis=1),
+                use_container_width=True
+            )
+        else:
+            st.dataframe(display_df_show, use_container_width=True)
         
         # Create performance bar chart
         fig = go.Figure()
