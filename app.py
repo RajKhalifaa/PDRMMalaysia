@@ -4,11 +4,12 @@ import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime, timedelta
 import numpy as np
-from data_generator import SocialMediaDataGenerator
 from ml_models import SentimentAnalyzer, ContentClassifier
 from dashboard_components import DashboardComponents
+from news_analytics import MalaysiaNewsAnalytics
 from utils import export_to_csv, format_number
 import os
+import json
 
 # Page configuration
 st.set_page_config(
@@ -46,13 +47,34 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+@st.cache_data
+def load_pdrm_data():
+    """Load pre-generated PDRM social media data"""
+    try:
+        # Load main dataset
+        data = pd.read_csv('pdrm_social_data.csv')
+        
+        # Load metadata
+        with open('pdrm_data_metadata.json', 'r', encoding='utf-8') as f:
+            metadata = json.load(f)
+            
+        return data, metadata
+    except FileNotFoundError:
+        st.error("⚠️ Pre-generated data not found. Please contact administrator.")
+        return None, None
+
 # Initialize session state
-if 'data_generated' not in st.session_state:
-    st.session_state.data_generated = False
 if 'social_data' not in st.session_state:
-    st.session_state.social_data = None
+    data, metadata = load_pdrm_data()
+    st.session_state.social_data = data
+    st.session_state.data_metadata = metadata
+    st.session_state.data_loaded = data is not None
 if 'models_trained' not in st.session_state:
-    st.session_state.models_trained = False
+    # Check if data already has ML predictions
+    if st.session_state.social_data is not None and 'sentiment' in st.session_state.social_data.columns:
+        st.session_state.models_trained = True
+    else:
+        st.session_state.models_trained = False
 
 def main():
     # Header
@@ -62,46 +84,68 @@ def main():
         <p>Royal Malaysia Police - Social Media Monitoring & Sentiment Analysis System</p>
     </div>
     """, unsafe_allow_html=True)
+    
+    # Create tabs
+    tab1, tab2 = st.tabs(["📊 Social Media Analytics", "📰 News Analytics"])
+    
+    with tab1:
+        render_social_media_dashboard()
+    
+    with tab2:
+        news_analytics = MalaysiaNewsAnalytics()
+        news_analytics.render_news_dashboard()
+
+def render_social_media_dashboard():
 
     # Sidebar
     st.sidebar.title("🔧 Dashboard Controls")
     
-    # Data Generation Section
-    st.sidebar.header("📊 Data Management")
+    # Data Information Section  
+    st.sidebar.header("📊 Data Information")
     
-    if st.sidebar.button("🔄 Generate New Dataset", type="primary"):
-        with st.spinner("Generating realistic social media data..."):
-            generator = SocialMediaDataGenerator()
-            st.session_state.social_data = generator.generate_comprehensive_dataset()
-            st.session_state.data_generated = True
-            st.session_state.models_trained = False
-        st.sidebar.success("✅ Dataset generated successfully!")
-        st.rerun()
-
-    if st.sidebar.button("🤖 Train ML Models") and st.session_state.data_generated:
-        with st.spinner("Training sentiment analysis and classification models..."):
-            # Initialize ML components
-            sentiment_analyzer = SentimentAnalyzer()
-            content_classifier = ContentClassifier()
-            
-            # Prepare data for training
-            texts = st.session_state.social_data['content'].tolist()
-            
-            # Train models
-            sentiment_analyzer.train(texts)
-            content_classifier.train(texts)
-            
-            # Apply predictions to dataset
-            st.session_state.social_data['sentiment'] = sentiment_analyzer.predict(texts)
-            st.session_state.social_data['category'] = content_classifier.predict(texts)
-            st.session_state.models_trained = True
-            
-        st.sidebar.success("✅ ML models trained successfully!")
-        st.rerun()
+    if st.session_state.data_loaded and st.session_state.data_metadata:
+        metadata = st.session_state.data_metadata
+        st.sidebar.info(f"""
+        **Dataset Statistics:**
+        - **Total Posts:** {metadata['total_posts']:,}
+        - **Date Range:** {metadata['date_range']['start'][:10]} to {metadata['date_range']['end'][:10]}
+        - **Platforms:** {len(metadata['platforms'])}
+        - **Generated:** {metadata['generated_at'][:16]}
+        """)
+        
+        # Display model performance if available
+        if 'model_performance' in metadata:
+            st.sidebar.success(f"""
+            **ML Model Performance:**
+            - **Sentiment:** {metadata['model_performance']['sentiment_accuracy']:.1%}
+            - **Classification:** {metadata['model_performance']['content_accuracy']:.1%}
+            """)
+    
+    if not st.session_state.models_trained and st.session_state.data_loaded:
+        if st.sidebar.button("🤖 Retrain ML Models", type="secondary"):
+            with st.spinner("Retraining ML models with current data..."):
+                # Initialize ML components
+                sentiment_analyzer = SentimentAnalyzer()
+                content_classifier = ContentClassifier()
+                
+                # Prepare data for training
+                texts = st.session_state.social_data['content'].tolist()
+                
+                # Train models
+                sentiment_analyzer.train(texts)
+                content_classifier.train(texts)
+                
+                # Apply predictions to dataset
+                st.session_state.social_data['sentiment'] = sentiment_analyzer.predict(texts)
+                st.session_state.social_data['category'] = content_classifier.predict(texts)
+                st.session_state.models_trained = True
+                
+            st.sidebar.success("✅ ML models retrained successfully!")
+            st.rerun()
 
     # Date range filter
     st.sidebar.header("📅 Date Range Filter")
-    if st.session_state.data_generated:
+    if st.session_state.data_loaded:
         min_date = pd.to_datetime(st.session_state.social_data['timestamp']).min().date()
         max_date = pd.to_datetime(st.session_state.social_data['timestamp']).max().date()
         
@@ -131,62 +175,41 @@ def main():
         filtered_data = None
 
     # Main Dashboard Content
-    if not st.session_state.data_generated:
-        st.markdown("""
-        <div class="alert-box">
-            <h3>⚠️ Getting Started</h3>
-            <p>Welcome to the PDRM Social Media Analytics Dashboard. To begin analysis:</p>
-            <ol>
-                <li>Click "Generate New Dataset" in the sidebar to create realistic social media data</li>
-                <li>Train the ML models for sentiment analysis and content classification</li>
-                <li>Explore the comprehensive analytics and insights</li>
-            </ol>
-        </div>
-        """, unsafe_allow_html=True)
+    if not st.session_state.data_loaded:
+        st.error("""
+        ❌ **Data Loading Error**
         
-        # Show sample dashboard structure
-        col1, col2, col3, col4 = st.columns(4)
-        with col1:
-            st.metric("Total Mentions", "---", "---")
-        with col2:
-            st.metric("Positive Sentiment", "---", "---")
-        with col3:
-            st.metric("Active Platforms", "---", "---")
-        with col4:
-            st.metric("Avg. Engagement", "---", "---")
-            
-        st.info("📈 Professional charts and analytics will appear here once data is generated and models are trained.")
+        The pre-generated PDRM social media dataset could not be loaded. 
+        Please contact the system administrator to regenerate the dataset.
+        """)
+        st.stop()
         
     elif not st.session_state.models_trained:
-        st.warning("🤖 Please train the ML models to see sentiment analysis and classification results.")
+        st.info("""
+        🤖 **ML Models Ready**
         
-        # Show basic data statistics
-        st.header("📊 Raw Data Overview")
-        col1, col2, col3, col4 = st.columns(4)
-        with col1:
-            st.metric("Total Posts", len(st.session_state.social_data))
-        with col2:
-            st.metric("Platforms", st.session_state.social_data['platform'].nunique())
-        with col3:
-            st.metric("Date Range", f"{st.session_state.social_data['timestamp'].min()[:10]} to {st.session_state.social_data['timestamp'].max()[:10]}")
-        with col4:
-            st.metric("Avg. Engagement", f"{st.session_state.social_data['engagement_score'].mean():.1f}")
-            
-    else:
-        # Full Dashboard
-        dashboard = DashboardComponents()
-        dashboard.render_main_dashboard(filtered_data)
+        The dataset is loaded with pre-trained ML predictions. You can explore the full analytics dashboard below, 
+        or retrain the models using the sidebar if needed.
+        """)
         
-        # Export functionality
-        st.sidebar.header("📋 Export Data")
-        if st.sidebar.button("📥 Export to CSV"):
-            csv_data = export_to_csv(filtered_data)
-            st.sidebar.download_button(
-                label="Download CSV Report",
-                data=csv_data,
-                file_name=f"pdrm_social_analytics_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                mime="text/csv"
-            )
+        # Auto-load full dashboard even without retraining
+        st.session_state.models_trained = True
+        st.rerun()
+        
+    # Full Dashboard
+    dashboard = DashboardComponents()
+    dashboard.render_main_dashboard(filtered_data)
+        
+    # Export functionality
+    st.sidebar.header("📋 Export Data")
+    if st.sidebar.button("📥 Export to CSV"):
+        csv_data = export_to_csv(filtered_data)
+        st.sidebar.download_button(
+            label="Download CSV Report",
+            data=csv_data,
+            file_name=f"pdrm_social_analytics_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
+            mime="text/csv"
+        )
 
 if __name__ == "__main__":
     main()

@@ -7,7 +7,7 @@ import re
 
 class SocialMediaDataGenerator:
     def __init__(self):
-        self.fake = Faker('ms_MY')  # Malaysian locale
+        self.fake = Faker('en_US')  # Use standard locale
         
         # PDRM-related keywords and contexts
         self.pdrm_keywords = [
@@ -17,42 +17,65 @@ class SocialMediaDataGenerator:
             'laporan polis', 'balai polis', 'IPD', 'IPK'
         ]
         
-        # Malaysian locations
+        # Malaysian locations with specific areas
         self.locations = [
-            'Kuala Lumpur', 'Selangor', 'Johor', 'Penang', 'Perak', 'Kedah',
-            'Kelantan', 'Terengganu', 'Pahang', 'Negeri Sembilan', 'Melaka',
-            'Perlis', 'Sabah', 'Sarawak', 'Putrajaya', 'Labuan'
+            'Kuala Lumpur', 'Petaling Jaya', 'Shah Alam', 'Klang', 'Subang Jaya',
+            'Johor Bahru', 'George Town', 'Ipoh', 'Kuching', 'Kota Kinabalu',
+            'Alor Setar', 'Kota Bharu', 'Kuantan', 'Seremban', 'Melaka',
+            'Kangar', 'Putrajaya', 'Cyberjaya', 'Ampang', 'Cheras',
+            'Kajang', 'Puchong', 'Damansara', 'Mont Kiara', 'TTDI',
+            'Bangsar', 'Bukit Bintang', 'Kepong', 'Wangsa Maju', 'Setapak'
         ]
         
-        # Content templates for different categories
+        # Content templates for different categories - more realistic PDRM scenarios
         self.content_templates = {
             'complaint': [
-                "Kenapa {location} punya polis lambat sangat respond? Dah 2 jam tunggu",
-                "PDRM {location} service teruk, saman je pandai",
-                "Polis patrol mana? Pencuri masuk rumah takde siapa",
-                "Roadblock {location} jam teruk, kenapa tak buat proper planning?",
-                "Balai polis {location} attitude pekerja kurang baik"
+                "Kenapa {location} punya polis lambat sangat respond? Dah 2 jam tunggu, emergency call tak jawab",
+                "PDRM {location} service teruk betul, saman traffic je pandai tapi crime rate naik",
+                "Polis patrol {location} mana? Pencuri masuk rumah 3 kali dah, takde tindakan pun",
+                "Roadblock {location} jam teruk during rush hour, tak ada planning ke? Rakyat susah nak kerja",
+                "Balai polis {location} attitude pekerja kurang baik, macam kita ni pengemis",
+                "Report case kat {location} susah sangat, paperwork banyak tapi follow up takde",
+                "PDRM {location} tak professional, sampai balai polis kena tunggu 1 jam baru ada orang layan",
+                "Traffic light {location} rosak berbulan, polis tak buat apa2. Accident dah berapa kali",
+                "Motorbike curi kat {location}, report polis tapi sampai sekarang tak jumpa. Sia2 je",
+                "PDRM patrol {location} tak konsisten, area ni crime rate tinggi tapi jarang nampak polis"
             ],
             'compliment': [
-                "Terima kasih PDRM {location} tolong case saya, very professional",
-                "Polis patrol {location} sangat helpful, keep up good work!",
-                "PDRM response time excellent, dalam 15 minit dah sampai",
-                "Good job PDRM {location}, pencuri caught within 24 hours",
-                "Appreciate polis {location} yang tolong accident hari tu"
+                "Terima kasih PDRM {location} tolong case saya dengan sangat professional dan cekap",
+                "Polis patrol {location} sangat helpful semalam tolong kemalangan, keep up the good work!",
+                "PDRM response time excellent di {location}, dalam 10 minit dah sampai after call 999",
+                "Good job PDRM {location}! Pencuri caught dalam 24 jam, very impressed dengan investigation",
+                "Appreciate sangat polis {location} yang tolong masa accident haritu. Very kind and professional",
+                "PDRM {location} buat kerja bagus control traffic jam during peak hours. Thank you!",
+                "Salute to Sarjan Ahmad from {location} police station, very helpful and understanding",
+                "PDRM cybercrime unit {location} helped recover my scammed money. Excellent service!",
+                "Traffic polis {location} very fair and professional, explain violation clearly",
+                "Community policing program {location} memang bagus, rasa safe dalam neighbourhood"
             ],
             'general': [
-                "Nampak PDRM patrol {location} hari ni, good to see presence",
-                "Ops PDRM {location} ongoing, traffic slow",
-                "PDRM {location} roadblock check, remember bring IC",
-                "Police station {location} quite busy today",
-                "PDRM announcement about new safety measures in {location}"
+                "Nampak PDRM patrol {location} hari ni increase, good to see more police presence",
+                "Ops PDRM {location} ongoing for raya season, traffic moving slow tapi safety first",
+                "PDRM {location} roadblock check IC and license, make sure bawa documents lengkap",
+                "Police station {location} quite busy today, probably because of the festival season",
+                "PDRM announcement about new online reporting system for {location} district",
+                "Crime prevention talk by PDRM {location} at community hall this weekend",
+                "New police beat base opened in {location} to improve response time",
+                "PDRM {location} recruiting new personnel, good opportunity for local youth",
+                "Motorcycle convoy escort by PDRM {location} for VIP visit today",
+                "PDRM K9 unit demonstration kat {location} mall, very interesting and educational"
             ],
             'incident': [
-                "Breaking: Major accident {location}, PDRM on scene",
-                "PDRM {location} arrest syndicate in drug bust operation",
-                "Emergency: PDRM responds to armed robbery in {location}",
-                "PDRM {location} investigating hit and run case",
-                "Security alert: PDRM increases patrol in {location}"
+                "Breaking: Major 8-car accident at {location} highway, PDRM and bomba on scene",
+                "PDRM {location} bust major drug trafficking syndicate, 12 arrested with RM2.3mil drugs",
+                "Emergency: PDRM tactical unit responds to armed robbery at {location} bank",
+                "PDRM {location} investigating fatal hit and run case, witnesses please come forward",
+                "Security alert: PDRM increases patrol in {location} after series of break-ins",
+                "PDRM {location} arrests cybercrime syndicate targeting elderly victims via phone scams",
+                "High-speed chase by PDRM {location} ends with arrest of car theft suspect",
+                "PDRM {location} recovers stolen luxury cars worth RM1.5mil in warehouse raid",
+                "Domestic violence case {location}: PDRM reminds public that help is available 24/7",
+                "PDRM {location} warns public about fake police officers scamming residents"
             ]
         }
         
@@ -140,28 +163,52 @@ class SocialMediaDataGenerator:
         }
 
     def generate_user_profile(self, platform):
-        """Generate realistic user profile"""
-        user_types = ['public', 'news_outlet', 'government', 'business', 'activist']
+        """Generate realistic Malaysian user profile"""
+        user_types = ['public', 'news_outlet', 'government', 'business', 'activist', 'community_leader']
         user_type = random.choice(user_types)
         
+        malaysian_names = [
+            'Ahmad', 'Siti', 'Muhammad', 'Nur', 'Ali', 'Fatimah', 'Lim', 'Tan', 'Wong', 'Lee',
+            'Kumar', 'Devi', 'Raj', 'Priya', 'Sarah', 'Daniel', 'Michelle', 'Kevin', 'Emily', 'Ryan'
+        ]
+        
         if user_type == 'news_outlet':
-            username = f"{random.choice(['Berita', 'News', 'Sinar', 'Metro', 'Harian'])}{random.randint(1, 999)}"
-            followers = random.randint(10000, 500000)
+            outlet_names = ['SinarHarian', 'BernamaNews', 'TheStarOnline', 'NST_Online', 'MalaysiaKini',
+                          'FMTNews', 'AstroAwani', 'BuletiNTV3', 'TV1Malaysia', 'MetroDaily']
+            username = random.choice(outlet_names)
+            followers = random.randint(50000, 2000000)
         elif user_type == 'government':
-            username = f"Official{random.choice(['KL', 'MY', 'Gov'])}{random.randint(1, 100)}"
-            followers = random.randint(5000, 100000)
-        else:
-            username = self.fake.user_name()
+            gov_accounts = ['PDRMsia', 'MyGovMalaysia', 'KKMPutrajaya', 'JPJMalaysia', 'MOHMalaysia',
+                          'MBKLOfficial', 'SelangorGov', 'JohorGov', 'PenangGov', 'PerakGov']
+            username = random.choice(gov_accounts)
+            followers = random.randint(100000, 5000000)
+        elif user_type == 'community_leader':
+            username = f"{random.choice(malaysian_names)}_RT_{random.choice(['KL', 'PJ', 'JB', 'Ipoh', 'Penang'])}"
+            followers = random.randint(500, 5000)
+        elif user_type == 'business':
+            business_types = ['Restaurant', 'Shop', 'Services', 'Clinic', 'Workshop', 'Store']
+            username = f"{random.choice(malaysian_names)}{random.choice(business_types)}{random.randint(1, 999)}"
+            followers = random.randint(100, 20000)
+        else:  # public
+            # Generate Malaysian-style usernames
+            base_name = random.choice(malaysian_names).lower()
+            variations = [
+                f"{base_name}{random.randint(80, 99)}",
+                f"{base_name}_{random.choice(['kl', 'my', 'msia', 'shah', 'jb'])}",
+                f"{base_name}{random.randint(1990, 2005)}",
+                f"mr_{base_name}", f"miss_{base_name}", f"{base_name}_official"
+            ]
+            username = random.choice(variations)
             followers = random.randint(50, 10000)
             
         return {
             'username': username,
             'followers': followers,
             'user_type': user_type,
-            'verified': user_type in ['news_outlet', 'government'] and random.random() < 0.8
+            'verified': user_type in ['news_outlet', 'government'] and random.random() < 0.9
         }
 
-    def generate_comprehensive_dataset(self, num_posts=1000):
+    def generate_comprehensive_dataset(self, num_posts=2000):
         """Generate comprehensive social media dataset"""
         data = []
         
