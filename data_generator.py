@@ -17,14 +17,73 @@ class SocialMediaDataGenerator:
             'laporan polis', 'balai polis', 'IPD', 'IPK'
         ]
         
-        # Malaysian locations with specific areas
+        # Comprehensive Malaysian locations - all states and major cities
         self.locations = [
-            'Kuala Lumpur', 'Petaling Jaya', 'Shah Alam', 'Klang', 'Subang Jaya',
-            'Johor Bahru', 'George Town', 'Ipoh', 'Kuching', 'Kota Kinabalu',
-            'Alor Setar', 'Kota Bharu', 'Kuantan', 'Seremban', 'Melaka',
-            'Kangar', 'Putrajaya', 'Cyberjaya', 'Ampang', 'Cheras',
-            'Kajang', 'Puchong', 'Damansara', 'Mont Kiara', 'TTDI',
-            'Bangsar', 'Bukit Bintang', 'Kepong', 'Wangsa Maju', 'Setapak'
+            # Federal Territory of Kuala Lumpur
+            'Kuala Lumpur', 'KLCC', 'Bukit Bintang', 'Bangsar', 'Mont Kiara', 'Cheras',
+            'Kepong', 'Wangsa Maju', 'Setapak', 'Ampang', 'Sentul', 'Titiwangsa',
+            
+            # Federal Territory of Putrajaya
+            'Putrajaya', 'Presint 1', 'Presint 8', 'Presint 14',
+            
+            # Federal Territory of Labuan
+            'Labuan', 'Victoria', 'Layang-Layangan',
+            
+            # Selangor
+            'Shah Alam', 'Petaling Jaya', 'Subang Jaya', 'Klang', 'Kajang', 'Puchong',
+            'Damansara', 'Cyberjaya', 'Sepang', 'Rawang', 'Selayang', 'Gombak',
+            'Hulu Langat', 'Kuala Selangor', 'Sabak Bernam', 'Hulu Selangor',
+            
+            # Johor
+            'Johor Bahru', 'Iskandar Puteri', 'Kulai', 'Skudai', 'Pasir Gudang', 'Gelang Patah',
+            'Muar', 'Batu Pahat', 'Pontian', 'Kluang', 'Segamat', 'Mersing', 'Kota Tinggi',
+            
+            # Penang
+            'George Town', 'Bayan Lepas', 'Butterworth', 'Bukit Mertajam', 'Tanjung Tokong',
+            'Jelutong', 'Air Itam', 'Balik Pulau', 'Kepala Batas', 'Nibong Tebal',
+            
+            # Perak
+            'Ipoh', 'Taiping', 'Teluk Intan', 'Kuala Kangsar', 'Parit Buntar', 'Lumut',
+            'Sitiawan', 'Batu Gajah', 'Kampar', 'Tanjong Malim', 'Gerik', 'Lenggong',
+            
+            # Kedah
+            'Alor Setar', 'Sungai Petani', 'Kulim', 'Langkawi', 'Kubang Pasu', 'Padang Serai',
+            'Baling', 'Yan', 'Pendang', 'Kuala Muda', 'Bandar Baharu',
+            
+            # Kelantan
+            'Kota Bharu', 'Wakaf Che Yeh', 'Tanah Merah', 'Machang', 'Pasir Mas',
+            'Tumpat', 'Bachok', 'Kuala Krai', 'Gua Musang', 'Jeli',
+            
+            # Terengganu
+            'Kuala Terengganu', 'Kuantan', 'Chukai', 'Dungun', 'Marang', 'Besut',
+            'Setiu', 'Hulu Terengganu', 'Kemaman',
+            
+            # Pahang
+            'Kuantan', 'Temerloh', 'Bentong', 'Raub', 'Jerantut', 'Pekan', 'Kuala Lipis',
+            'Cameron Highlands', 'Genting Highlands', 'Rompin', 'Bera',
+            
+            # Negeri Sembilan
+            'Seremban', 'Port Dickson', 'Nilai', 'Bahau', 'Tampin', 'Kuala Pilah',
+            'Rembau', 'Jelebu', 'Jempol',
+            
+            # Melaka
+            'Melaka', 'Alor Gajah', 'Merlimau', 'Jasin', 'Masjid Tanah', 'Ayer Keroh',
+            'Batu Berendam', 'Bukit Baru',
+            
+            # Perlis
+            'Kangar', 'Arau', 'Padang Besar', 'Wang Kelian', 'Kuala Perlis',
+            
+            # Sabah
+            'Kota Kinabalu', 'Sandakan', 'Tawau', 'Lahad Datu', 'Keningau', 'Beaufort',
+            'Kudat', 'Semporna', 'Ranau', 'Papar', 'Tuaran', 'Penampang', 'Putatan',
+            'Kota Marudu', 'Kunak', 'Tongod', 'Sipitang', 'Tenom', 'Kinabatangan',
+            
+            # Sarawak
+            'Kuching', 'Miri', 'Sibu', 'Bintulu', 'Limbang', 'Sarikei', 'Sri Aman',
+            'Kapit', 'Samarahan', 'Betong', 'Mukah', 'Marudi', 'Lawas', 'Daro',
+            'Belaga', 'Tatau', 'Subis', 'Sebauh', 'Beluru', 'Kabong', 'Lingga',
+            'Bukit Mabong', 'Dalat', 'Song', 'Julau', 'Pakan', 'Selangau', 'Tanjung Manis',
+            'Kanowit', 'Lubok Antu'
         ]
         
         # Content templates for different categories - more realistic PDRM scenarios

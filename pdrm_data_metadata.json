@@ -1,51 +1,51 @@
 {
-  "generated_at": "2025-08-16T02:51:04.869745",
+  "generated_at": "2025-08-16T03:08:24.262437",
   "total_posts": 2000,
   "date_range": {
-    "start": "2025-07-16T17:49:00.843796",
-    "end": "2025-08-16T02:37:00.843796"
+    "start": "2025-07-16T05:27:07.343868",
+    "end": "2025-08-16T03:05:07.343868"
   },
   "platforms": {
-    "Instagram": 529,
-    "X": 515,
+    "X": 535,
+    "Instagram": 497,
     "Facebook": 488,
-    "TikTok": 468
+    "TikTok": 480
   },
   "sentiment_distribution": {
-    "neutral": 759,
-    "positive": 710,
-    "negative": 531
+    "neutral": 830,
+    "positive": 677,
+    "negative": 493
   },
   "category_distribution": {
-    "general": 795,
-    "compliment": 564,
-    "incident": 494,
-    "complaint": 147
+    "general": 752,
+    "compliment": 573,
+    "incident": 523,
+    "complaint": 152
   },
   "model_performance": {
-    "sentiment_accuracy": 0.715,
-    "content_accuracy": 0.99
+    "sentiment_accuracy": 0.7125,
+    "content_accuracy": 0.9925
   },
   "trending_topics": [
     {
       "keyword": "PDRM",
-      "count": 1923
+      "count": 1966
     },
     {
       "keyword": "polis",
-      "count": 783
+      "count": 759
     },
     {
       "keyword": "patrol",
-      "count": 259
+      "count": 241
     },
     {
       "keyword": "roadblock",
-      "count": 98
+      "count": 90
     },
     {
       "keyword": "balai polis",
-      "count": 97
+      "count": 87
     }
   ]
 }

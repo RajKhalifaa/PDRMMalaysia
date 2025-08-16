@@ -3,9 +3,10 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.svm import SVC
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.pipeline import Pipeline
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
 import nltk
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
@@ -84,15 +85,38 @@ class TextPreprocessor:
 class SentimentAnalyzer:
     def __init__(self):
         self.preprocessor = TextPreprocessor()
-        self.model = Pipeline([
-            ('tfidf', TfidfVectorizer(
-                max_features=5000,
-                ngram_range=(1, 2),
-                min_df=2,
-                max_df=0.95
-            )),
-            ('classifier', MultinomialNB(alpha=0.1))
-        ])
+        self.models = {
+            'naive_bayes': Pipeline([
+                ('tfidf', TfidfVectorizer(
+                    max_features=5000,
+                    ngram_range=(1, 2),
+                    min_df=2,
+                    max_df=0.95
+                )),
+                ('classifier', MultinomialNB(alpha=0.1))
+            ]),
+            'svm': Pipeline([
+                ('tfidf', TfidfVectorizer(
+                    max_features=5000,
+                    ngram_range=(1, 2),
+                    min_df=2,
+                    max_df=0.95
+                )),
+                ('classifier', SVC(kernel='linear', probability=True, random_state=42))
+            ]),
+            'random_forest': Pipeline([
+                ('tfidf', TfidfVectorizer(
+                    max_features=5000,
+                    ngram_range=(1, 2),
+                    min_df=2,
+                    max_df=0.95
+                )),
+                ('classifier', RandomForestClassifier(n_estimators=100, random_state=42))
+            ])
+        }
+        self.best_model = None
+        self.best_model_name = None
+        self.model_performances = {}
         self.is_trained = False
         self.label_mapping = {'positive': 2, 'neutral': 1, 'negative': 0}
         self.reverse_mapping = {v: k for k, v in self.label_mapping.items()}
@@ -139,7 +163,7 @@ class SentimentAnalyzer:
         return labels
     
     def train(self, texts):
-        """Train the sentiment analysis model"""
+        """Train multiple sentiment analysis models and select the best one"""
         # Preprocess texts
         processed_texts = [self.preprocessor.tokenize_and_stem(text) for text in texts]
         
@@ -154,57 +178,116 @@ class SentimentAnalyzer:
             processed_texts, y, test_size=0.2, random_state=42, stratify=y
         )
         
-        # Train model
-        self.model.fit(X_train, y_train)
+        best_accuracy = 0
+        best_model_name = None
         
-        # Evaluate
-        y_pred = self.model.predict(X_test)
-        accuracy = np.mean(y_pred == y_test)
+        print("🔄 Training multiple models for sentiment analysis...")
         
+        # Train and evaluate each model
+        for model_name, model in self.models.items():
+            print(f"   - Training {model_name}...")
+            
+            # Train model
+            model.fit(X_train, y_train)
+            
+            # Evaluate
+            y_pred = model.predict(X_test)
+            accuracy = accuracy_score(y_test, y_pred)
+            
+            # Cross-validation score
+            cv_scores = cross_val_score(model, X_train, y_train, cv=5, scoring='accuracy')
+            cv_mean = cv_scores.mean()
+            
+            # Store performance
+            self.model_performances[model_name] = {
+                'accuracy': accuracy,
+                'cv_mean': cv_mean,
+                'cv_std': cv_scores.std(),
+                'classification_report': classification_report(
+                    y_test, y_pred, 
+                    target_names=['negative', 'neutral', 'positive'],
+                    output_dict=True
+                )
+            }
+            
+            print(f"     Accuracy: {accuracy:.3f}, CV Mean: {cv_mean:.3f} (±{cv_scores.std():.3f})")
+            
+            # Update best model
+            if cv_mean > best_accuracy:
+                best_accuracy = cv_mean
+                best_model_name = model_name
+                self.best_model = model
+        
+        self.best_model_name = best_model_name
         self.is_trained = True
         
-        # Store training metrics
-        self.training_accuracy = accuracy
-        self.training_report = classification_report(
-            y_test, y_pred, 
-            target_names=['negative', 'neutral', 'positive'],
-            output_dict=True
-        )
+        # Store training metrics for the best model
+        self.training_accuracy = self.model_performances[best_model_name]['accuracy']
+        self.training_report = self.model_performances[best_model_name]['classification_report']
         
-        return accuracy
+        print(f"✅ Best model selected: {best_model_name} (CV: {best_accuracy:.3f})")
+        
+        return self.training_accuracy
     
     def predict(self, texts):
-        """Predict sentiment for texts"""
-        if not self.is_trained:
+        """Predict sentiment for texts using the best model"""
+        if not self.is_trained or self.best_model is None:
             raise ValueError("Model must be trained before prediction")
         
         processed_texts = [self.preprocessor.tokenize_and_stem(text) for text in texts]
-        predictions = self.model.predict(processed_texts)
+        predictions = self.best_model.predict(processed_texts)
         
         return [self.reverse_mapping[pred] for pred in predictions]
     
     def predict_proba(self, texts):
-        """Get prediction probabilities"""
-        if not self.is_trained:
+        """Get prediction probabilities using the best model"""
+        if not self.is_trained or self.best_model is None:
             raise ValueError("Model must be trained before prediction")
         
         processed_texts = [self.preprocessor.tokenize_and_stem(text) for text in texts]
-        probabilities = self.model.predict_proba(processed_texts)
+        probabilities = self.best_model.predict_proba(processed_texts)
         
         return probabilities
+    
+    def get_model_comparison(self):
+        """Get performance comparison of all models"""
+        return self.model_performances
 
 class ContentClassifier:
     def __init__(self):
         self.preprocessor = TextPreprocessor()
-        self.model = Pipeline([
-            ('tfidf', TfidfVectorizer(
-                max_features=3000,
-                ngram_range=(1, 2),
-                min_df=2,
-                max_df=0.9
-            )),
-            ('classifier', SVC(kernel='linear', probability=True, random_state=42))
-        ])
+        self.models = {
+            'svm': Pipeline([
+                ('tfidf', TfidfVectorizer(
+                    max_features=3000,
+                    ngram_range=(1, 2),
+                    min_df=2,
+                    max_df=0.9
+                )),
+                ('classifier', SVC(kernel='linear', probability=True, random_state=42))
+            ]),
+            'naive_bayes': Pipeline([
+                ('tfidf', TfidfVectorizer(
+                    max_features=3000,
+                    ngram_range=(1, 2),
+                    min_df=2,
+                    max_df=0.9
+                )),
+                ('classifier', MultinomialNB(alpha=0.1))
+            ]),
+            'random_forest': Pipeline([
+                ('tfidf', TfidfVectorizer(
+                    max_features=3000,
+                    ngram_range=(1, 2),
+                    min_df=2,
+                    max_df=0.9
+                )),
+                ('classifier', RandomForestClassifier(n_estimators=100, random_state=42))
+            ])
+        }
+        self.best_model = None
+        self.best_model_name = None
+        self.model_performances = {}
         self.is_trained = False
         self.categories = ['complaint', 'compliment', 'general', 'incident']
     
@@ -262,7 +345,7 @@ class ContentClassifier:
         return labels
     
     def train(self, texts):
-        """Train the content classification model"""
+        """Train multiple content classification models and select the best one"""
         # Preprocess texts
         processed_texts = [self.preprocessor.tokenize_and_stem(text) for text in texts]
         
@@ -274,44 +357,80 @@ class ContentClassifier:
             processed_texts, labels, test_size=0.2, random_state=42, stratify=labels
         )
         
-        # Train model
-        self.model.fit(X_train, y_train)
+        best_accuracy = 0
+        best_model_name = None
         
-        # Evaluate
-        y_pred = self.model.predict(X_test)
-        accuracy = np.mean(y_pred == y_test)
+        print("🔄 Training multiple models for content classification...")
         
+        # Train and evaluate each model
+        for model_name, model in self.models.items():
+            print(f"   - Training {model_name}...")
+            
+            # Train model
+            model.fit(X_train, y_train)
+            
+            # Evaluate
+            y_pred = model.predict(X_test)
+            accuracy = accuracy_score(y_test, y_pred)
+            
+            # Cross-validation score
+            cv_scores = cross_val_score(model, X_train, y_train, cv=5, scoring='accuracy')
+            cv_mean = cv_scores.mean()
+            
+            # Store performance
+            self.model_performances[model_name] = {
+                'accuracy': accuracy,
+                'cv_mean': cv_mean,
+                'cv_std': cv_scores.std(),
+                'classification_report': classification_report(
+                    y_test, y_pred, 
+                    target_names=self.categories,
+                    output_dict=True
+                )
+            }
+            
+            print(f"     Accuracy: {accuracy:.3f}, CV Mean: {cv_mean:.3f} (±{cv_scores.std():.3f})")
+            
+            # Update best model
+            if cv_mean > best_accuracy:
+                best_accuracy = cv_mean
+                best_model_name = model_name
+                self.best_model = model
+        
+        self.best_model_name = best_model_name
         self.is_trained = True
         
-        # Store training metrics
-        self.training_accuracy = accuracy
-        self.training_report = classification_report(
-            y_test, y_pred, 
-            target_names=self.categories,
-            output_dict=True
-        )
+        # Store training metrics for the best model
+        self.training_accuracy = self.model_performances[best_model_name]['accuracy']
+        self.training_report = self.model_performances[best_model_name]['classification_report']
         
-        return accuracy
+        print(f"✅ Best model selected: {best_model_name} (CV: {best_accuracy:.3f})")
+        
+        return self.training_accuracy
     
     def predict(self, texts):
-        """Predict content category for texts"""
-        if not self.is_trained:
+        """Predict content category for texts using the best model"""
+        if not self.is_trained or self.best_model is None:
             raise ValueError("Model must be trained before prediction")
         
         processed_texts = [self.preprocessor.tokenize_and_stem(text) for text in texts]
-        predictions = self.model.predict(processed_texts)
+        predictions = self.best_model.predict(processed_texts)
         
         return predictions.tolist()
     
     def predict_proba(self, texts):
-        """Get prediction probabilities for content categories"""
-        if not self.is_trained:
+        """Get prediction probabilities for content categories using the best model"""
+        if not self.is_trained or self.best_model is None:
             raise ValueError("Model must be trained before prediction")
         
         processed_texts = [self.preprocessor.tokenize_and_stem(text) for text in texts]
-        probabilities = self.model.predict_proba(processed_texts)
+        probabilities = self.best_model.predict_proba(processed_texts)
         
         return probabilities
+    
+    def get_model_comparison(self):
+        """Get performance comparison of all models"""
+        return self.model_performances
 
 class MLModelManager:
     def __init__(self):
