@@ -119,41 +119,54 @@ class PretrainedMLModels:
             st.error(f"Error loading pre-trained models: {str(e)}")
             return False
     
-    def train_and_save_models(self, texts: List[str]):
+    def train_and_save_models(self, texts: List[str], show_progress: bool = True):
         """Train models and save them for future use"""
         try:
             from enhanced_ml_models import EnhancedSentimentAnalyzer, EnhancedContentClassifier
             
-            st.info("🚀 Training ML models for the first time. This will only happen once...")
+            if show_progress:
+                st.info("🚀 Training ML models for the first time. This will only happen once...")
             
             # Train sentiment analyzer
-            with st.spinner("Training sentiment analysis model..."):
+            if show_progress:
+                with st.spinner("Training sentiment analysis model..."):
+                    sentiment_analyzer = EnhancedSentimentAnalyzer()
+                    sentiment_analyzer.train_with_comprehensive_evaluation(texts)
+            else:
                 sentiment_analyzer = EnhancedSentimentAnalyzer()
                 sentiment_analyzer.train_with_comprehensive_evaluation(texts)
                 
-                # Save the best model
-                with open('sentiment_model.pkl', 'wb') as f:
-                    pickle.dump(sentiment_analyzer, f)
+            # Save the best model
+            with open('sentiment_model.pkl', 'wb') as f:
+                pickle.dump(sentiment_analyzer, f)
             
             # Train content classifier
-            with st.spinner("Training content classification model..."):
+            if show_progress:
+                with st.spinner("Training content classification model..."):
+                    content_classifier = EnhancedContentClassifier()
+                    content_classifier.train_with_comprehensive_evaluation(texts)
+            else:
                 content_classifier = EnhancedContentClassifier()
                 content_classifier.train_with_comprehensive_evaluation(texts)
                 
-                # Save the best model
-                with open('content_model.pkl', 'wb') as f:
-                    pickle.dump(content_classifier, f)
+            # Save the best model
+            with open('content_model.pkl', 'wb') as f:
+                pickle.dump(content_classifier, f)
             
             # Load the saved models
             self.sentiment_model = sentiment_analyzer
             self.content_model = content_classifier
             self.is_loaded = True
             
-            st.success("✅ ML models trained and saved successfully!")
+            if show_progress:
+                st.success("✅ ML models trained and saved successfully!")
             return True
             
         except Exception as e:
-            st.error(f"Error training models: {str(e)}")
+            if show_progress:
+                st.error(f"Error training models: {str(e)}")
+            else:
+                print(f"Error training models: {str(e)}")
             return False
     
     def predict_sentiment_and_content(self, texts: List[str]) -> Tuple[List[str], List[str]]:

@@ -107,22 +107,34 @@ if 'social_data' not in st.session_state:
     st.session_state.data_metadata = metadata
     st.session_state.data_loaded = data is not None
 
-# Initialize pre-trained ML models
+# Initialize pre-trained ML models and auto-load
 if 'pretrained_ml' not in st.session_state:
     st.session_state.pretrained_ml = get_pretrained_models()
     st.session_state.models_ready = False
     st.session_state.ml_performance_data = st.session_state.pretrained_ml.get_performance_data()
 
-# Load or train models
+# Auto-load models and apply predictions immediately
 if st.session_state.data_loaded and not st.session_state.models_ready:
+    # Try to load existing models first
     if st.session_state.pretrained_ml.load_pretrained_models():
         st.session_state.models_ready = True
-        # Apply predictions to existing data if models are loaded
+        # Apply predictions to existing data
         if 'sentiment' not in st.session_state.social_data.columns:
             texts = st.session_state.social_data['content'].tolist()
             sentiments, categories = st.session_state.pretrained_ml.predict_sentiment_and_content(texts)
             st.session_state.social_data['sentiment'] = sentiments
             st.session_state.social_data['category'] = categories
+    else:
+        # No models exist, auto-train them for first time use
+        if len(st.session_state.social_data) > 0:
+            texts = st.session_state.social_data['content'].tolist()
+            success = st.session_state.pretrained_ml.train_and_save_models(texts)
+            if success:
+                st.session_state.models_ready = True
+                # Apply predictions immediately after training
+                sentiments, categories = st.session_state.pretrained_ml.predict_sentiment_and_content(texts)
+                st.session_state.social_data['sentiment'] = sentiments
+                st.session_state.social_data['category'] = categories
 
 if 'news_data' not in st.session_state:
     st.session_state.news_data = None
@@ -187,14 +199,8 @@ def render_social_media_dashboard():
     st.sidebar.header("🤖 ML Models Status")
     
     if st.session_state.data_loaded:
-        if not st.session_state.models_ready:
-            if st.sidebar.button("🚀 Train ML Models (First Time)", type="primary"):
-                train_pretrained_models()
-        else:
+        if st.session_state.models_ready:
             st.sidebar.success("✅ ML Models Ready!")
-            
-            if st.sidebar.button("🔄 Retrain Models", type="secondary"):
-                train_pretrained_models()
             
             # Show performance summary
             if st.session_state.ml_performance_data:
@@ -208,6 +214,15 @@ def render_social_media_dashboard():
                 - **Sentiment F1:** {sentiment_f1:.3f}
                 - **Content F1:** {content_f1:.3f}
                 """)
+            
+            # Option to retrain models
+            if st.sidebar.button("🔄 Retrain ML Models", type="secondary"):
+                train_pretrained_models()
+        else:
+            st.sidebar.info("🔄 ML Models Loading...")
+            # Manual train option if auto-loading fails
+            if st.sidebar.button("🚀 Train ML Models Manually", type="primary"):
+                train_pretrained_models()
     
     # Dataset regeneration option
     if st.sidebar.button("🔄 Generate New Dataset", type="secondary"):
@@ -223,6 +238,8 @@ def render_social_media_dashboard():
                     st.session_state.social_data = data
                     st.session_state.data_metadata = metadata
                     st.session_state.models_ready = False
+                    # Clear ML performance data to trigger reload
+                    st.session_state.ml_performance_data = st.session_state.pretrained_ml.get_performance_data()
                     st.success("✅ New dataset generated successfully!")
                     st.rerun()
             except Exception as e:
@@ -331,23 +348,13 @@ def render_social_media_dashboard():
         if 'user_type' in st.session_state.social_data.columns:
             st.metric("User Types", len(st.session_state.social_data['user_type'].unique()))
     
-    # ML Models Status
+    # Always show the full dashboard with ML predictions
+    dashboard = DashboardComponents()
+    dashboard.render_main_dashboard(filtered_data)
+    
+    # Show ML status info only if models are not ready
     if not st.session_state.models_ready:
-        st.warning("""
-        🤖 **ML Models Not Ready Yet**
-        
-        Click "Train ML Models (First Time)" in the sidebar to set up sentiment analysis and content classification.
-        This only needs to be done once - the models will be saved for future use.
-        """)
-        
-        # Show basic dashboard without ML predictions
-        dashboard = DashboardComponents()
-        dashboard.render_main_dashboard(filtered_data)
-        
-    else:
-        # Full dashboard with ML predictions
-        dashboard = DashboardComponents()
-        dashboard.render_main_dashboard(filtered_data)
+        st.info("🤖 **ML Models Loading...** The dashboard shows data with auto-generated sentiment analysis and classification. Models are being set up in the background.")
     
     # Export functionality
     st.sidebar.header("📁 Export Data")
