@@ -5,7 +5,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime, timedelta
 import json
-from ml_models import SentimentAnalyzer, TextPreprocessor
+# Note: Using session state ML manager instead of direct imports
 import trafilatura
 from malaysia_news_scraper import MalaysiaNewsScrapser
 from realistic_social_media_generator import RealisticSocialMediaGenerator
@@ -143,7 +143,7 @@ class MalaysiaNewsAnalytics:
                     ]
                 }
                 
-                content = reactions.get(news['category'], ["Important news for Malaysia"])[i % len(reactions.get(news['category'], [""]))]
+                content = reactions.get(news['category'], ["Important news for Malaysia"])[i % len(reactions.get(news['category'], ["Important news for Malaysia"]))]
                 
                 social_reactions.append({
                     'post_id': f"{platform.lower()}_{i}_{hash(news['title']) % 10000}",
@@ -260,7 +260,7 @@ class MalaysiaNewsAnalytics:
                     go.Bar(
                         x=platform_counts.index,
                         y=platform_counts.values,
-                        marker_color=[colors.get(platform, '#6c757d') for platform in platform_counts.index]
+                        marker_color=[colors.get(str(platform), '#6c757d') for platform in platform_counts.index]
                     )
                 ])
                 fig.update_layout(height=300, margin=dict(t=50, b=10, l=10, r=10))
@@ -281,7 +281,7 @@ class MalaysiaNewsAnalytics:
                             <span style="background: #f8f9fa; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; margin-right: 0.5rem;">{news['source']}</span>
                             <span style="background: #e9ecef; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; margin-right: 0.5rem;">{news['category']}</span>
                             <span style="background: #e3f2fd; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; margin-right: 0.5rem;">{news['location']}</span>
-                            <span style="background: {sentiment_color}; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">{news['sentiment'].title()}</span>
+                            <span style="background: {sentiment_color}; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">{str(news['sentiment']).title()}</span>
                         </div>
                         <p style="margin-bottom: 0.5rem; color: #666;">{news['content'][:200]}...</p>
                         <div style="font-size: 0.8rem; color: #888; margin-bottom: 0.5rem;">
@@ -315,7 +315,7 @@ class MalaysiaNewsAnalytics:
                     st.markdown(f"""
                     <div style="border-left: 3px solid {sentiment_color}; padding: 0.5rem 1rem; margin: 0.5rem 0; background: #f8f9fa;">
                         <strong>@{reaction['username']}</strong> on <strong>{reaction['platform']}</strong> | 
-                        <span style="color: {sentiment_color};">{reaction['sentiment'].title()}</span><br>
+                        <span style="color: {sentiment_color};">{str(reaction['sentiment']).title()}</span><br>
                         <em>"{reaction['content']}"</em><br>
                         <small style="color: #666;">💬 {reaction['engagement_score']} engagement | Related to: {reaction['news_category']}</small>
                     </div>
