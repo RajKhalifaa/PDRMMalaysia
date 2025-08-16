@@ -12,7 +12,6 @@ from realistic_social_media_generator import RealisticSocialMediaGenerator
 
 class MalaysiaNewsAnalytics:
     def __init__(self):
-        self.preprocessor = TextPreprocessor()
         self.color_scheme = {
             'primary': '#1f4e79',
             'secondary': '#2d5aa0',

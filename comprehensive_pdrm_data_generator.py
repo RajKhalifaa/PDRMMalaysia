@@ -326,12 +326,12 @@ class ComprehensivePDRMDataGenerator:
                 'end': df['timestamp'].max()
             },
             'platforms': list(df['platform'].value_counts().to_dict().keys()),
-            'platform_distribution': dict(df['platform'].value_counts()),
+            'platform_distribution': {k: int(v) for k, v in df['platform'].value_counts().items()},
             'states_covered': list(df['state'].unique()),
             'total_states': len(df['state'].unique()),
-            'sentiment_distribution': dict(df['sentiment'].value_counts()),
-            'category_distribution': dict(df['category'].value_counts()),
-            'user_type_distribution': dict(df['user_type'].value_counts()),
+            'sentiment_distribution': {k: int(v) for k, v in df['sentiment'].value_counts().items()},
+            'category_distribution': {k: int(v) for k, v in df['category'].value_counts().items()},
+            'user_type_distribution': {k: int(v) for k, v in df['user_type'].value_counts().items()},
             'engagement_stats': {
                 'avg_likes': float(df['likes'].mean()),
                 'avg_shares': float(df['shares'].mean()),
