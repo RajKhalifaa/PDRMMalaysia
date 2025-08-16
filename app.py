@@ -396,51 +396,10 @@ def train_pretrained_models():
         st.code(traceback.format_exc())
 
 def render_news_analytics_dashboard():
-    """Render news analytics dashboard with real web scraping"""
-    st.markdown("### 📰 Malaysian News Analytics")
-    
-    # Load or scrape news data
-    if not st.session_state.news_loaded:
-        if st.button("🌐 Scrape Latest Malaysian News", type="primary"):
-            with st.spinner("Scraping latest Malaysian news from multiple sources..."):
-                try:
-                    scraper = MalaysiaNewsScrapser()
-                    news_df = scraper.scrape_latest_malaysia_news(max_articles=12)
-                    
-                    if len(news_df) > 0:
-                        st.session_state.news_data = news_df
-                        st.session_state.news_loaded = True
-                        st.success(f"✅ Successfully scraped {len(news_df)} Malaysian news articles")
-                        st.rerun()
-                    else:
-                        st.error("No news articles could be scraped")
-                        
-                except Exception as e:
-                    st.error(f"Error scraping news: {str(e)}")
-        
-        st.info("""
-        📰 **Latest Malaysian News Analysis**
-        
-        Click the button above to scrape the latest Malaysian news from multiple sources including:
-        - Malay Mail
-        - Free Malaysia Today  
-        - The Star
-        - New Straits Times
-        - Bernama
-        
-        After scraping, you'll see news articles with relevant links and social media analytics.
-        """)
-        return
-    
-    # Show news analytics if data is loaded
-    if st.session_state.news_data is not None:
-        news_analytics = MalaysiaNewsAnalytics()
-        news_analytics.render_news_dashboard()
-        
-        # Option to refresh news
-        if st.sidebar.button("🔄 Refresh News Data"):
-            st.session_state.news_loaded = False
-            st.rerun()
+    """Render news analytics dashboard with automatic data loading"""
+    # Always show the news analytics dashboard
+    news_analytics = MalaysiaNewsAnalytics()
+    news_analytics.render_news_dashboard()
 
 def render_ml_models_performance_dashboard():
     """Render ML models performance comparison dashboard"""

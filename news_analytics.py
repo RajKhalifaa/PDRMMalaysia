@@ -202,6 +202,31 @@ class MalaysiaNewsAnalytics:
         st.header("📰 Malaysia Latest News & Social Media Analytics")
         st.markdown("**Real Malaysian news** scraped from major sources with **realistic social media reactions**")
         
+        # Load existing news data automatically
+        if 'news_social_data' not in st.session_state or 'news_articles_data' not in st.session_state:
+            # Load existing data or fallback data
+            social_df, news_df, metadata = self.get_real_malaysia_news_data()
+            st.session_state.news_social_data = social_df
+            st.session_state.news_articles_data = news_df
+            st.session_state.news_metadata = metadata
+        else:
+            # Use existing data
+            social_df = st.session_state.news_social_data
+            news_df = st.session_state.news_articles_data
+            metadata = st.session_state.news_metadata
+        
+        # Option to refresh news data
+        col1, col2 = st.columns([3, 1])
+        with col2:
+            if st.button("🔄 Scrape Latest News", type="secondary"):
+                with st.spinner("Scraping latest Malaysian news..."):
+                    social_df, news_df, metadata = self.get_real_malaysia_news_data()
+                    st.session_state.news_social_data = social_df
+                    st.session_state.news_articles_data = news_df
+                    st.session_state.news_metadata = metadata
+                    st.success("✅ News data refreshed!")
+                    st.rerun()
+        
         # Add data source information
         with st.expander("ℹ️ Data Source Information"):
             st.markdown("""
@@ -211,47 +236,75 @@ class MalaysiaNewsAnalytics:
             - **Authenticity**: News content is real and current; social reactions reflect realistic Malaysian public sentiment patterns
             """)
         
-        # Load real Malaysian news data with realistic social media reactions
-        social_df, news_df, metadata = self.get_real_malaysia_news_data()
-        
         # Analyze sentiment of real data
         news_df = self.analyze_news_sentiment(news_df) if len(news_df) > 0 else pd.DataFrame()
         
-        # Key metrics
+        # Professional Analytics Dashboard
+        st.markdown("---")
+        st.markdown("### 📊 News Analytics Dashboard")
+        
+        # Key metrics with enhanced styling
         col1, col2, col3, col4 = st.columns(4)
         
         with col1:
-            st.metric("Latest News Articles", len(news_df))
+            st.metric(
+                "📰 Latest News Articles", 
+                len(news_df),
+                help="Total number of news articles analyzed"
+            )
         with col2:
-            st.metric("Social Media Reactions", len(social_df))
+            st.metric(
+                "💬 Social Media Reactions", 
+                len(social_df),
+                help="Total social media posts generated from news"
+            )
         with col3:
             avg_engagement = news_df['engagement_metrics'].apply(lambda x: x['views']).mean() if len(news_df) > 0 else 0
-            st.metric("Avg. News Views", f"{avg_engagement:,.0f}")
+            st.metric(
+                "👀 Avg. News Views", 
+                f"{avg_engagement:,.0f}",
+                help="Average views per news article"
+            )
         with col4:
             total_social_engagement = social_df['engagement_score'].sum() if len(social_df) > 0 else 0
-            st.metric("Social Media Engagement", f"{total_social_engagement:,}")
+            st.metric(
+                "📈 Social Engagement", 
+                f"{total_social_engagement:,}",
+                help="Total social media engagement score"
+            )
         
-        # Charts section
+        # Professional Charts Section
         if len(news_df) > 0 and len(social_df) > 0:
+            st.markdown("### 📊 Professional Analytics Charts")
+            
+            # Row 1: Sentiment and Platform Analysis
             col1, col2 = st.columns(2)
             
             with col1:
-                st.subheader("📈 News Sentiment Distribution")
+                st.markdown("#### 📈 News Sentiment Distribution")
                 sentiment_counts = news_df['sentiment'].value_counts()
                 
                 fig = go.Figure(data=[
                     go.Pie(
-                        labels=sentiment_counts.index,
+                        labels=[f"{label.title()} ({count})" for label, count in sentiment_counts.items()],
                         values=sentiment_counts.values,
                         hole=0.4,
-                        marker_colors=['#28a745' if x == 'positive' else '#dc3545' if x == 'negative' else '#6c757d' for x in sentiment_counts.index]
+                        marker_colors=['#28a745' if x == 'positive' else '#dc3545' if x == 'negative' else '#6c757d' for x in sentiment_counts.index],
+                        textinfo='label+percent',
+                        textfont=dict(size=12)
                     )
                 ])
-                fig.update_layout(height=300, margin=dict(t=50, b=10, l=10, r=10))
+                fig.update_layout(
+                    height=350, 
+                    margin=dict(t=30, b=10, l=10, r=10),
+                    font=dict(size=11),
+                    showlegend=True,
+                    legend=dict(orientation="h", yanchor="bottom", y=-0.1)
+                )
                 st.plotly_chart(fig, use_container_width=True)
             
             with col2:
-                st.subheader("📱 Social Media Platform Breakdown")
+                st.markdown("#### 📱 Social Media Platform Distribution")
                 platform_counts = social_df['platform'].value_counts()
                 
                 colors = {'Instagram': '#E4405F', 'X': '#1DA1F2', 'TikTok': '#000000', 'Facebook': '#1877F2'}
@@ -260,11 +313,73 @@ class MalaysiaNewsAnalytics:
                     go.Bar(
                         x=platform_counts.index,
                         y=platform_counts.values,
-                        marker_color=[colors.get(str(platform), '#6c757d') for platform in platform_counts.index]
+                        marker_color=[colors.get(str(platform), '#6c757d') for platform in platform_counts.index],
+                        text=platform_counts.values,
+                        textposition='auto',
+                        textfont=dict(color='white', size=12)
                     )
                 ])
-                fig.update_layout(height=300, margin=dict(t=50, b=10, l=10, r=10))
+                fig.update_layout(
+                    height=350, 
+                    margin=dict(t=30, b=40, l=40, r=10),
+                    xaxis_title="Platform",
+                    yaxis_title="Number of Posts",
+                    font=dict(size=11),
+                    showlegend=False
+                )
                 st.plotly_chart(fig, use_container_width=True)
+            
+            # Row 2: Additional Professional Charts
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                st.markdown("#### 📊 News Category Analysis")
+                if 'news_category' in social_df.columns:
+                    category_counts = social_df['news_category'].value_counts()
+                    
+                    fig = go.Figure(data=[
+                        go.Bar(
+                            y=category_counts.index,
+                            x=category_counts.values,
+                            orientation='h',
+                            marker_color='#1f4e79',
+                            text=category_counts.values,
+                            textposition='auto'
+                        )
+                    ])
+                    fig.update_layout(
+                        height=350,
+                        margin=dict(t=30, b=40, l=120, r=10),
+                        xaxis_title="Number of Social Posts",
+                        yaxis_title="News Category",
+                        font=dict(size=11)
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
+            
+            with col2:
+                st.markdown("#### 📈 Engagement by Sentiment")
+                if len(social_df) > 0:
+                    sentiment_engagement = social_df.groupby('sentiment')['engagement_score'].mean().reset_index()
+                    
+                    colors_sentiment = {'positive': '#28a745', 'negative': '#dc3545', 'neutral': '#6c757d'}
+                    
+                    fig = go.Figure(data=[
+                        go.Bar(
+                            x=sentiment_engagement['sentiment'],
+                            y=sentiment_engagement['engagement_score'],
+                            marker_color=[colors_sentiment.get(s, '#6c757d') for s in sentiment_engagement['sentiment']],
+                            text=[f"{val:.0f}" for val in sentiment_engagement['engagement_score']],
+                            textposition='auto'
+                        )
+                    ])
+                    fig.update_layout(
+                        height=350,
+                        margin=dict(t=30, b=40, l=40, r=10),
+                        xaxis_title="Sentiment",
+                        yaxis_title="Average Engagement Score",
+                        font=dict(size=11)
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
         
         # Latest news articles with clickable links
         st.subheader("🗞️ Latest News Articles (Real Sources)")
