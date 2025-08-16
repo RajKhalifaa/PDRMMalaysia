@@ -1,15 +1,82 @@
 {
-  "generated_at": "2025-08-16T04:45:37.098518",
+  "generated_at": "2025-08-16T05:08:02.560345",
   "total_posts": 2500,
   "date_range": {
-    "start": "2025-07-17T04:48:30.993063",
-    "end": "2025-08-16T04:31:20.993063"
+    "start": "2025-07-17T05:42:37.445424",
+    "end": "2025-08-16T04:57:04.445424"
   },
   "platforms": [
-    "TikTok",
     "X",
-    "Instagram",
-    "Facebook"
+    "Facebook",
+    "TikTok",
+    "Instagram"
   ],
   "platform_distribution": {
-    "TikTok": 
+    "X": 638,
+    "Facebook": 622,
+    "TikTok": 620,
+    "Instagram": 620
+  },
+  "states_covered": [
+    "Sabah",
+    "Selangor",
+    "Negeri Sembilan",
+    "Kedah",
+    "Perak",
+    "Perlis",
+    "Penang",
+    "Terengganu",
+    "Labuan",
+    "Kuala Lumpur",
+    "Johor",
+    "Putrajaya",
+    "Kelantan",
+    "Sarawak",
+    "Melaka",
+    "Pahang"
+  ],
+  "total_states": 16,
+  "sentiment_distribution": {
+    "negative": 1182,
+    "positive": 912,
+    "neutral": 406
+  },
+  "category_distribution": {
+    "complaint": 653,
+    "general": 650,
+    "compliment": 608,
+    "incident": 589
+  },
+  "user_type_distribution": {
+    "concerned_citizen": 1124,
+    "local_resident": 752,
+    "activist": 367,
+    "supportive_community": 257
+  },
+  "engagement_stats": {
+    "avg_likes": 784.3336,
+    "avg_shares": 146.9192,
+    "avg_comments": 128.3968,
+    "total_engagement": 2652513
+  },
+  "data_quality": {
+    "completeness": 100.0,
+    "unique_users": 2476,
+    "avg_post_length": 66.1368
+  },
+  "generation_config": {
+    "total_malaysian_states": 16,
+    "content_categories": [
+      "compliment",
+      "complaint",
+      "incident",
+      "general"
+    ],
+    "user_profile_types": [
+      "concerned_citizen",
+      "local_resident",
+      "activist",
+      "supportive_community"
+    ]
+  }
+}

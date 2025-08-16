@@ -142,7 +142,8 @@ class MalaysiaNewsAnalytics:
                     ]
                 }
                 
-                content = reactions.get(news['category'], ["Important news for Malaysia"])[i % len(reactions.get(news['category'], ["Important news for Malaysia"]))]
+                category = str(news['category']) if 'category' in news else 'General News'
+                content = reactions.get(category, ["Important news for Malaysia"])[i % len(reactions.get(category, ["Important news for Malaysia"]))]
                 
                 social_reactions.append({
                     'post_id': f"{platform.lower()}_{i}_{hash(news['title']) % 10000}",
